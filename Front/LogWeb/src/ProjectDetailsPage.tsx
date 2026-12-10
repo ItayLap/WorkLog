@@ -12,7 +12,7 @@ import Api from "./Api";
 import axios from "axios";
 import { useTimer, formatElapsedSeconds } from "./utils/TimerContext";
 import { formatDuration } from "./utils/FormatDuration";
-import { Badge, Button, ButtonGroup, Card, CardBody, CardFooter, Form, InputGroup, ListGroup, Alert} from "react-bootstrap";
+import { Badge, Button, ButtonGroup, Card, CardBody, CardFooter, Form, InputGroup, ListGroup, Alert, Col, Row} from "react-bootstrap";
 
 import {planOptimalSchedule, ScheduleResult} from "./utils/PlanOptimalSchedule";
 
@@ -185,7 +185,7 @@ export default function ProjectDetailsPage(){
                             <>
                                 <p className="mb-2">
                                     <strong>Doable tasks:</strong>{plan.selectedTasks.length}
-                                    (Used {plan.totalMinutesUsed} out of {avalibleMinutes} min,
+                                    (Used {plan.totalMinutesUsed} out of {plan.remainingMinutes + plan.totalMinutesUsed} min,
                                     {plan.remainingMinutes} minutes left)
                                 </p>
                                 <ListGroup className = "mb-3">
@@ -217,48 +217,51 @@ export default function ProjectDetailsPage(){
 
             {error && (<Alert variant="danger" dismissible onClose={() => setError("")}>{error}</Alert>)}
 
-            <div style={{ display:"flex", gap: 20, marginTop:30 }}>
-
-                <Column title="Todo"
-                    tasks={tasks.filter(x => x.status === 0)}
-                    onMove={MoveToTasks}                    
-                    getNote={getNote}
-                    setNoteFor={setNoteFor}
-                    onStart={onStart}
-                    onStop={onStop}
-                    onDelete={HandleDelete}
-                    activeEntry={activeEntry}
-                    elapsedSeconds={elapsedSeconds}
-                    onPriorityChange={HandlePriorityChange}
+            <Row className="g-4 mt-1">
+                <Col xs={12} md={4}>
+                    <Column title="Todo"
+                        tasks={tasks.filter(x => x.status === 0)}
+                        onMove={MoveToTasks}                    
+                        getNote={getNote}
+                        setNoteFor={setNoteFor}
+                        onStart={onStart}
+                        onStop={onStop}
+                        onDelete={HandleDelete}
+                        activeEntry={activeEntry}
+                        elapsedSeconds={elapsedSeconds}
+                        onPriorityChange={HandlePriorityChange}
+                        />
+                </Col>
+                <Col xs={12} md={4}>
+                    <Column title="In Progress"
+                        tasks={tasks.filter(x => x.status === 1)}
+                        onMove={MoveToTasks}
+                        getNote={getNote}
+                        setNoteFor={setNoteFor}
+                        onStart={onStart}
+                        onStop={onStop}
+                        onDelete={HandleDelete}
+                        activeEntry={activeEntry}
+                        elapsedSeconds={elapsedSeconds}
+                        onPriorityChange={HandlePriorityChange}
                     />
+                </Col>            
+                <Col xs={12} md={4}>
+                    <Column title="Done"
+                        tasks={tasks.filter(x => x.status === 2)}
+                        onMove={MoveToTasks}
+                        getNote={getNote}
+                        setNoteFor={setNoteFor}
+                        onStart={onStart}
+                        onStop={onStop}
+                        onDelete={HandleDelete}
+                        activeEntry={activeEntry}
+                        elapsedSeconds={elapsedSeconds}
+                        onPriorityChange={HandlePriorityChange}
+                    />
+                </Col>
 
-                <Column title="In Progress"
-                    tasks={tasks.filter(x => x.status === 1)}
-                    onMove={MoveToTasks}
-                    getNote={getNote}
-                    setNoteFor={setNoteFor}
-                    onStart={onStart}
-                    onStop={onStop}
-                    onDelete={HandleDelete}
-                    activeEntry={activeEntry}
-                    elapsedSeconds={elapsedSeconds}
-                    onPriorityChange={HandlePriorityChange}
-                />
-
-                <Column title="Done"
-                    tasks={tasks.filter(x => x.status === 2)}
-                    onMove={MoveToTasks}
-                    getNote={getNote}
-                    setNoteFor={setNoteFor}
-                    onStart={onStart}
-                    onStop={onStop}
-                    onDelete={HandleDelete}
-                    activeEntry={activeEntry}
-                    elapsedSeconds={elapsedSeconds}
-                    onPriorityChange={HandlePriorityChange}
-                />
-
-            </div>
+            </Row>
         </div>
     );
 }

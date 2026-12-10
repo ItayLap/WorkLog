@@ -8,6 +8,7 @@ import{
 import {Link} from "react-router-dom";
 import { create } from "axios";
 import axios  from "axios";
+import { Button, Card, Container, Form, InputGroup, Alert, Row, Col, CardBody} from "react-bootstrap";
 
 export default function ProjectPage(){
 
@@ -43,7 +44,7 @@ export default function ProjectPage(){
 
     async function handleDelete(id: string) {
         const shouldDelete = window.confirm(
-            "Delete this task?"
+            "Delete this Project?"
         );
         if (shouldDelete) {
             try{
@@ -61,30 +62,38 @@ export default function ProjectPage(){
     }
 
     return(
-        <div style={{padding: 20}}>
-            <div className="projects-page">
-                <div className="projects-header">
-                    <h1>Projects</h1>
-                    <p>Create and manage your workLog projects</p>
-                </div>
+        <Container className="py-4">
+            <div>
+                <h1 className="h3 mb-1">projects</h1>
+                <p className="text-muted mb-0">Create and manage your WorkLog projects</p>
             </div>
-            <div className="create-project-card">
-                <form className="create-project-form" onSubmit={handleCreate}>
-                    <input placeholder="Project name" value={name} onChange={e=> setName(e.target.value)}/>
-                    <button type="submit">Create</button>
-                </form>
-            </div>
-            <div className="projects-grid">
+            <Form onSubmit={handleCreate} className="mb-4" style={{maxWidth:480}}>
+                <InputGroup>
+                    <Form.Control placeholder="Project name" value={name} onChange={e => setName(e.target.value)}/>
+                    <Button type="submit" variant="primary">Create</Button>
+                </InputGroup>
+            </Form>
+            {error &&(<Alert variant="danger" dismissible onClose={() => setError("")}>{error}</Alert>)}
+
+            {projects.length === 0 &&(
+                <Alert variant="secondary">No projects yet. Create tthe first one above</Alert>
+            )}
+
+            <Row xs={1} md={2} lg={3} className="g-3">
                 {projects.map(project =>(
-                    <div key={project.id} className="project-card">
-                        <h3>{project.name}</h3>
-                        <div className="project-actions">
-                            <Link to={`/projects/${project.id}`} className="open-button">Open project</Link>
-                            <button onClick={() => handleDelete(project.id)} className="delete-button">Delete</button>
-                        </div>
-                    </div>
+                    <Col key={project.id}>
+                        <Card className="h-100">
+                            <Card.Body>
+                                <Card.Title className="h5 p-3">{project.name}</Card.Title>
+                            </Card.Body>
+                            <Card.Footer className="d-flex justify-content-between align-items-center bg-transparent">
+                                <Link to={`/projects/${project.id}`}>Open project</Link>
+                                <Button variant="link" size="sm" className="text-danger p-0" onClick={() => handleDelete(project.id)}>Delete project</Button>
+                            </Card.Footer>
+                        </Card>
+                    </Col>
                 ))}
-            </div>
-        </div>
+            </Row>
+        </Container>
     );
 }
