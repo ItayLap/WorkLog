@@ -12,6 +12,7 @@ import Api from "./Api";
 import axios from "axios";
 import { useTimer, formatElapsedSeconds } from "./utils/TimerContext";
 import { formatDuration } from "./utils/FormatDuration";
+import { Badge, Button, ButtonGroup, Card, CardBody, CardFooter, Form, InputGroup, ListGroup, Alert} from "react-bootstrap";
 
 import {planOptimalSchedule, ScheduleResult} from "./utils/PlanOptimalSchedule";
 
@@ -171,39 +172,50 @@ export default function ProjectDetailsPage(){
                 maxWidth: 480,
             }}>
                 <h3 style={{marginTop:0}}> plan out your tasks</h3>
-                <div style={{display: "flex", gap: 8, alignItems: "center"}}>
-                    <input type="text" value={avalibleMinutes} onChange={e => SetAvalibleMinutes(Number(e.target.value))} style={{width:100}}/>
-                    <span>minutes avalible</span>
-                    <button onClick={handlePlan}>Create plan</button>
-                </div>
-                {plan && (
-                    <div style={{marginTop: 16}}>
-                        <p>
-                            <strong>Doable tasks:</strong>{plan.selectedTasks.length}
-                            (Used {plan.totalMinutesUsed} out of {avalibleMinutes} min,
-                            {plan.remainingMinutes} minutes left)
-                        </p>
-                        <ul>
-                            {plan.selectedTasks.map(t => (
-                                <li key={t.id}>{t.title} - {t.estimateMinutes} min</li>
-                            ))}
-                        </ul>
-                        {plan.skippedTasks.length > 0 &&(
-                            // react fragment
-                            <> 
-                                <p><strong>Uncompleted tasks:</strong></p>    
-                                <ul>
-                                    {plan.skippedTasks.map(t =>(
-                                        <li key={t.id} style={{opacity:0.6}}>{t.title} - {t.estimateMinutes} min</li>
+                <Card className="mb-4" style={{maxWidth: 520}}>
+                    <CardBody>
+                        <Card.Title className="h6">Plan out your tasks</Card.Title>
+                        <InputGroup className="mb-3">
+                            <InputGroup.Text>minutes avalible:</InputGroup.Text>
+                            <Form.Control type="number" min={0} value={avalibleMinutes} onChange={e => SetAvalibleMinutes(Number(e.target.value))}/>
+                            <Button variant="primary" onClick={handlePlan}>Create plan</Button>
+                        </InputGroup>
+                    
+                        {plan && (
+                            <>
+                                <p className="mb-2">
+                                    <strong>Doable tasks:</strong>{plan.selectedTasks.length}
+                                    (Used {plan.totalMinutesUsed} out of {avalibleMinutes} min,
+                                    {plan.remainingMinutes} minutes left)
+                                </p>
+                                <ListGroup className = "mb-3">
+                                    {plan.selectedTasks.map(t => (
+                                        <ListGroup.Item key={t.id} className = "d-flex justify-content-between">
+                                            <span>{t.title}</span>
+                                            <span className="text-muted">{t.estimateMinutes} min</span>
+                                        </ListGroup.Item>
                                     ))}
-                                </ul>
-                            </>
+                                </ListGroup>
+                                {plan.skippedTasks.length > 0 &&(
+                                    <> 
+                                        <p className="mb-2 text-muted"><strong>won't fit:</strong></p>    
+                                        <ListGroup className = "mb-3">
+                                            {plan.skippedTasks.map(t => (
+                                            <ListGroup.Item key={t.id} className = "d-flex justify-content-between">
+                                                <span>{t.title}</span>
+                                                <span className="text-muted">{t.estimateMinutes} min</span>
+                                            </ListGroup.Item>
+                                        ))}
+                                        </ListGroup>
+                                    </>
+                                )}
+                            </>    
                         )}
-                    </div>
-                )}
+                    </CardBody>
+                </Card>
             </div>
 
-            {error && (<p role="alert">{error}</p>)}
+            {error && (<Alert variant="danger" dismissible onClose={() => setError("")}>{error}</Alert>)}
 
             <div style={{ display:"flex", gap: 20, marginTop:30 }}>
 
@@ -278,53 +290,62 @@ function Column({title, tasks, getNote, setNoteFor, onMove, onStart, onStop, onD
                 const estimateSeconds = (task.estimateMinutes ?? 0) * 60;
                 const overEstimate = estimateSeconds > 0 && trackedSeconds > estimateSeconds;
 
-                const priorityColors: Record<number, string> = {1:"#4caf50", 2:"#ff9800", 3:"#f44336"};
+                const priorityColors: Record<number, string> = {1:"success", 2:"warning", 3: "danger"};
                 const priorityLabels: Record<number, string> = {1:"Low", 2:"Medium", 3:"High"};
 
                 return(
-                <div key={task.id} style={isRunning ? {
+                <Card key={task.id} className="mb-3" style={isRunning ? {
                     border: "2px solid #2e7d32", borderRadius: 6, padding: 8, marginBottom: 8
                 } : {marginBottom: 8}}>
-                    <h4>{task.title}</h4>
-                    <p>Estimate: {formatDuration(estimateSeconds)}</p>
-                    <p>Tracked :<span style={{color: overEstimate ? "#c62828" : undefined}}>{formatDuration(trackedSeconds)}</span></p>
+
+                    <Card.Body>
+                        <Card.Title>{task.title}</Card.Title>
+                        <Badge bg={priorityColors[task.priority] ?? "secondary"}>{priorityLabels[task.priority] ?? "Low"}</Badge>
                     
-                    <span style={{
-                        display:"inline-block",
-                        fontSize: 11,
-                        padding: "2px 8px",
-                        borderRadius: 4,
-                        background: priorityColors[task.priority] ?? "#999",
-                        color: "#fff",
-                        marginBottom: 4,
-                        }}>
-                            {priorityLabels[task.priority] ?? "low"}
-                        </span>
-                        <select value={task.priority} onChange={e => onPriorityChange(task.id, Number(e.target.value))}>
+
+                        <Card.Text>
+                            <small className="text-muted d-block">Estimate: {formatDuration(estimateSeconds)}</small>
+                            <small className= {overEstimate ? "text-danger fw-bold" : "text-muted"}>Tracked :<span style={{color: overEstimate ? "#c62828" : undefined}}>{formatDuration(trackedSeconds)}</span></small>
+                        </Card.Text>
+                        
+                        <Form.Select size="sm" className="mb-2" value={task.priority} onChange={e => onPriorityChange(task.id, Number(e.target.value))}>
                             <option value={1}>Low</option>
                             <option value={2}>Medium</option>
                             <option value={3}>High</option>
-                        </select>
-                    <button onClick={() => onDelete(task.id)}>Delete Task</button>
-                    <button onClick={() => onMove(task.id, 0)}>Todo</button>
-                    <button onClick={() => onMove(task.id, 1)}>In progress</button>
-                    <button onClick={() => onMove(task.id, 2)}>Done</button>
-                    {isRunning ? (
-                        <div>
-                            <span style={{fontFamily: "monospace", fontSize: 18, margin:"0 8px"}}>{formatElapsedSeconds(elapsedSeconds)}</span>
-                            <input type="Text" placeholder="Stop note(Optional)" value={getNote(task.id)} onChange={e => setNoteFor(task.id, e.target.value)}/>
-                            <button onClick={() => onStop(task.id)}> stop timer</button>
-                            
-                        </div>) : (
-                            <div>
-                                <input type="Text" placeholder="Note(Optional)" value={getNote(task.id)} onChange={e => setNoteFor(task.id, e.target.value)}/>
-                                <button onClick={() => onStart(task.id)} disabled={anotherRunning || isTaskDone} title={anotherRunning ? "Another timer is already running" : ""}>
-                                    {trackedSeconds > 0 ? "Continue" : "Start"}
-                                </button>
-                            </div>
+                        </Form.Select>
+
+                        <ButtonGroup size="sm" className="mb-3 w-100">
+                            <Button variant={task.status === 0 ? "outline-primary" : "outline-secondary"} onClick={() => onMove(task.id, 0)}>Todo</Button>
+                            <Button variant={task.status === 1 ? "outline-primary" : "outline-secondary"} onClick={() => onMove(task.id, 1)}>In progress</Button>
+                            <Button variant={task.status === 2 ? "outline-primary" : "outline-secondary"} onClick={() => onMove(task.id, 2)}>Done</Button>
+                        </ButtonGroup>
+
+                        {isRunning ? (
+                            <>
+                                <div className="fs-4 font-monospace text-success mb-2">
+                                    {formatElapsedSeconds(elapsedSeconds)}
+                                </div>
+                                <InputGroup size = "sm">
+                                    <Form.Control type="Text" placeholder="Stop note(Optional)" value={getNote(task.id)} onChange={e => setNoteFor(task.id, e.target.value)}/>
+                                    <Button variant="warning" onClick={() => onStop(task.id)}>Pause</Button>
+                                </InputGroup>
+                            </>
+                            ) : (
+                                <>
+                                    <InputGroup size = "sm">
+                                        <Form.Control type="Text" placeholder="Note(Optional)" value={getNote(task.id)} onChange={e => setNoteFor(task.id, e.target.value)}/>
+                                        <Button variant="success" onClick={() => onStart(task.id)} disabled={anotherRunning || isTaskDone} title={anotherRunning ? "Another timer is already running" : ""}>
+                                            {trackedSeconds > 0 ? "Continue" : "Start"}
+                                        </Button>
+                                    </InputGroup>
+                                </>
                         )}
-                        <Link to={`/tasks/${task.id}/timeEntries`}>Move to entries</Link>
-                    </div>
+                    </Card.Body>
+                       <CardFooter className="d-flex justify-content-between">
+                            <Link to={`/tasks/${task.id}/timeEntries`}>Entries</Link>
+                            <Button variant="link" size="sm" className="text-danger p-o" onClick={() => onDelete(task.id)}>Delete</Button>
+                       </CardFooter>
+                </Card>
                 )
             })}
         </div>

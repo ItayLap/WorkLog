@@ -3,6 +3,7 @@ import { useTimer, formatElapsedSeconds } from "./TimerContext";
 import { UpdateTask } from "../Api/TaskApi";
 import { data } from "react-router-dom";
 import { formatDuration } from "./FormatDuration";
+import { Button, Modal, Alert, Form} from "react-bootstrap";
 
 const SNOOZE_MINUTES = 1;
 
@@ -127,49 +128,40 @@ export default function EstimateAlert(){
     }
 
     return(
-        <div role="dialog" aria-modal="true" style={{
-            position:"fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 400230,
-        }}>
-            <div style={{
-                background: "#fff",
-                color: "#222",
-                padding: 24,
-                borderRadius: 12,
-                maxWidth: 420,
-                width: "90%",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
-            }}>
-                <h3 style={{marginTop:0}}>Estimated time has passed</h3>
-                <p><strong>{activeEntry.taskTitle}</strong></p>
-                <p>Estimate: {formatDuration(activeEntry.estimateMinutes * 60)} min time - passed:{formatDuration(totalSeconds)}</p>
+        <Modal show centered backdrop="static" keyboard={false}>
+            <Modal.Header>
+                <Modal.Title className="h5">Estimated time has passed</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <p className="fw-bold mb-1">{activeEntry.taskTitle}</p>
+                <p className="text-muted small">Estimate: {formatDuration(activeEntry.estimateMinutes * 60)} - passed:{formatDuration(totalSeconds)}</p>
+            
+              
                 {snoozeCount > 0 &&(
-                    <p>
+                    <Alert variant="info" className="py-2 small">
                         Snoozed {snoozeCount} time(s) ({formatDuration(snoozeCount * SNOOZE_MINUTES * 60)} min.).
-                        Alloted time: {formatDuration(allottedMinutes * 60)} min.
-                    </p>
+                        Alloted time: {formatDuration(allottedMinutes * 60)}
+                    </Alert>
                 )}
-                {forgot && (<p>Timer has been running for{formatDuration(overrunSeconds)} more then estimated. did you forget to stop it?</p>)}
-                {error && <p role="alert" style={{color:"#c62828"}}>{error}</p>}
-                <div style={{display: "flex", flexDirection: "column", gap: 8}}>
+                {forgot && (<Alert variant="warning" className="py-2 small">Timer has been running for{formatDuration(overrunSeconds)} more then estimated. did you forget to stop it?</Alert>)}
+                {error && <Alert role="alert">{error}</Alert>}
+                <Form.Control 
+                    type="text"
+                    className="mb-3"
+                    value={note}
+                    placeholder="Note(optional)"
+                    onChange={e => setNote(e.target.value)}
+                    max={500}
+                />
+                    <div className="d-grid gap-2">
+                        <Button disabled={busy} onClick={() => finish(true)}>task completed(stop and move task to done)</Button>
+                        <Button disabled={busy} onClick={snooze}>Still working(remind in {SNOOZE_MINUTES} min)</Button>
                     
-                    <button disabled={busy} onClick={() => finish(true)}>task completed(stop and move task to done)</button>
-                    <button disabled={busy} onClick={snooze}>Still working(remind in {SNOOZE_MINUTES} min)</button>
-                    {forgot && (<button disabled={busy} onClick={() => finish(false) }>task completed within estimated time <br/>
-                        ({formatDuration(allottedMinutes * 60)} min.)</button>)}
-
-                    ///ad pause timer
-                    <form style={{display:"flex", flexDirection: "column"}}>
-                        <input type="text" value={note} placeholder="Note" onChange={e => setNote(e.target.value)} maxLength={500} style={{width:"100%", boxSizing:"border-box", marginBottom: 8}}/>
-                    </form>
-                </div>
-            </div>
-        </div>
+                        {forgot && (<Button variant="outline-primary" disabled={busy} onClick={() => finish(false) }>task completed within estimated time <br/>
+                            ({formatDuration(allottedMinutes * 60)} min.)</Button>)}
+                    </div>
+            </Modal.Body>
+        </Modal>
     )
 
 }

@@ -9,6 +9,7 @@ import {
  } from "./Api/TimeApi";
 
 import { useTimer, formatElapsedSeconds } from "./utils/TimerContext";
+import { Card, Container, Alert, Button, Table} from "react-bootstrap";
 
 export default function TimeEntriesPage(){
     const [entries, setEntries] = useState<any[]>([]);
@@ -76,47 +77,60 @@ export default function TimeEntriesPage(){
     },[])
  
     return(
-        <div style={{padding:20}}>
-            <h1>Time Entries</h1>
+        <Container fluid className="py-4">
+            <h1 className="h3 mb-4">Time Entries</h1>
             {activeEntry &&(
-                <div style={{padding: 16,
-                    marginBottom: 20,
-                    border:"1px solid #ccc",
-                    borderRadius: 8,
-                    background: "#f7fff7"
-                }}>
-                    <h3 style={{margin:0}}> Active timer</h3>
-                    <p style={{margin:"8px 0"}}>Task: {activeEntry.taskTitle}</p>
-                    <p style={{margin:"8px 0", fontSize:28, fontFamily:"monoscope"}}>Time spent: {formatElapsedSeconds(elapsedSeconds)}</p>
-                </div>
+                <Card border="success" className="mb-4" style={{maxWidth: 420}}>
+                    <Card.Body>
+                        <Card.Title>{activeEntry.taskTitle}</Card.Title>
+                        <div className="fs-2 font-monospace text-success">{formatElapsedSeconds(elapsedSeconds)}{formatElapsedSeconds(elapsedSeconds)}</div>
+                    </Card.Body>
+                </Card>
             )}
-            {entries.length === 0 &&(<p>no time entries yet</p>)}
-            {entries.map(entry =>
-                <div key={entry.id}>
-                    <p>Task: {entry.taskTitle}</p>
-                    {editingId === entry.id ?(
-                        <p>
-                            <input value={draft} maxLength={500} autoFocus onChange={e => setDraft(e.target.value)}
-                                onKeyDown={ e => {
-                                    if (e.key === "Enter") saveNote(entry.id);
-                                    if (e.key === "Escape") setEditingId(null);       
-                            }}/>
-                            <button onClick={() => saveNote(entry.id)}>Save</button>
-                            <button onClick={() => setEditingId(null)}>Cancel</button>
 
-                        </p>
-                    ):(
-                        <p>Note: {entry.note || "-"}{" "}
-                        <button onClick={() => startEdit(entry)}>{entry.note ? "Edit note" : "Add note"}</button></p>
+            {entries.length === 0 && <Alert variant="secondary">no time entries yet</Alert>}
+            <Table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Note</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Duration</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {entries.map(entry =>
+                        <tr key={entry.id}>
+                            {/* <td>Task: {entry.taskTitle}</td> /////////////////////////////continue with <table></table> */}
+                            {editingId === entry.id ?(
+                                <p>
+                                    <input value={draft} maxLength={500} autoFocus onChange={e => setDraft(e.target.value)}
+                                        onKeyDown={ e => {
+                                            if (e.key === "Enter") saveNote(entry.id);
+                                            if (e.key === "Escape") setEditingId(null);       
+                                    }}/>
+                                    <Button onClick={() => saveNote(entry.id)}>Save</Button>
+                                    <Button onClick={() => setEditingId(null)}>Cancel</Button>
+
+                                </p>
+                            ):(
+                                <p>Note: {entry.note || "-"}{" "}
+                                <button onClick={() => startEdit(entry)}>{entry.note ? "Edit note" : "Add note"}</button></p>
+                            )}
+                            <p>Start: {new Date(entry.startedAtUtc.endsWith("Z") ? entry.startedAtUtc : entry.startedAtUtc + "Z").toLocaleString()}</p>
+                            <p>End: {entry.endedAtUtc ? new Date(entry.endedAtUtc.endsWith("Z") ? entry.endedAtUtc : entry.endedAtUtc + "Z").toLocaleString() : "Not done"}</p>
+                            <p>Duration: {entry.durationMinutes != null ? `${entry.durationMinutes} min` : "Running"}</p>
+                            {!entry.endedAtUtc && (<button onClick={() => handleStop(entry.id, entry.note )}>Stop</button>)}
+                            <button onClick={() => handleDelete(entry.id, entry.note)}>Delete entry</button>
+                        </tr>
                     )}
-                    <p>Start: {new Date(entry.startedAtUtc.endsWith("Z") ? entry.startedAtUtc : entry.startedAtUtc + "Z").toLocaleString()}</p>
-                    <p>End: {entry.endedAtUtc ? new Date(entry.endedAtUtc.endsWith("Z") ? entry.endedAtUtc : entry.endedAtUtc + "Z").toLocaleString() : "Not done"}</p>
-                    <p>Duration: {entry.durationMinutes != null ? `${entry.durationMinutes} min` : "Running"}</p>
-                    {!entry.endedAtUtc && (<button onClick={() => handleStop(entry.id, entry.note )}>Stop</button>)}
-                    <button onClick={() => handleDelete(entry.id, entry.note)}>Delete entry</button>
-                </div>
-            )}
-        </div>
+                </tbody>
+
+            </Table>
+        </Container>
+
     );
 
 }

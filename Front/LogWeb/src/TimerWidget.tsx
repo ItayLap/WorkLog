@@ -1,5 +1,5 @@
 import {useTimer, formatElapsedSeconds} from "./utils/TimerContext";
-
+import { Button } from "react-bootstrap";
 function ColorfulTimer(seconds: number): string{
     const h = Math.floor((seconds/3600) % 24);
     const m = Math.floor((seconds/3600) % 60);
@@ -10,6 +10,8 @@ function ColorfulTimer(seconds: number): string{
     .replace(/0/g,"a")
     .replace(/1/g,"b")
     .replace(/2/g,"c")
+    .replace(/3/g,"d")
+    .replace(/4/g,"e")
     return "#" + lighter;
 }
 
@@ -22,20 +24,10 @@ export default function TimerWidget(){
      const backgroundColor = ColorfulTimer(elapsedSeconds);
 
     return (
-        <div style={{
-            position: "sticky",
-            top:0,
-            zIndex: 1123,
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "8px 1rem",
-            background: backgroundColor,
-            color: "#fff"
-        }}>
-            <span style={{opacity: 0.7, fontSize: 13}}>{activeEntry.taskTitle} Timer</span>
-            <span style={{fontFamily: "monospace", fontSize: 18}}>{formatElapsedSeconds(elapsedSeconds)}</span>
-            <button onClick={() => stop()}>Stop</button>
+        <div className="d-flex align-items-center gap-3 px-3 py-2 text-white sticky-top" style={{background: backgroundColor, zIndex: 1051}}>
+            <span className="fs-5 font-monoscope">{formatElapsedSeconds(elapsedSeconds)}</span>
+            <span className="small opacity-75">{activeEntry.taskTitle}</span>
+            <Button variant="light" size="sm" className="ms-auto" onClick={() => stop()}>Pause</Button>
         </div>
 
     );
