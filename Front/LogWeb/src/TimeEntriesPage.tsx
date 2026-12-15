@@ -94,11 +94,11 @@ export default function TimeEntriesPage(){
 
             {entries.length === 0 && <Alert variant="secondary">no time entries yet</Alert>}
             {entries.length > 0 &&(
-            <Table>
+            <Table hover responsive className="align-middle" style={{}} >
                 <thead>
                     <tr>
-                        <th>Task</th>
-                        <th>Note</th>
+                        <th style={{width:"35%"}}>Task</th>
+                        <th style={{width:"28%"}}>Note</th>
                         <th>Start</th>
                         <th>End</th>
                         <th>Duration</th>
@@ -108,7 +108,7 @@ export default function TimeEntriesPage(){
                 <tbody>
                     {entries.map(entry =>
                         <tr key={entry.id}>
-                            <td>Task: {entry.taskTitle}</td>
+                            <td>{entry.taskTitle}</td>
 
                             <td style={{minWidth:240}}>
                                 {editingId === entry.id ?(
@@ -123,7 +123,7 @@ export default function TimeEntriesPage(){
                                     </InputGroup>
                                 ):(
                                     <>
-                                        <span className={entry.note ? "" :"text-muted"}>Note: {entry.note || "-"}{" "}</span>
+                                        <span className={entry.note ? "" :"text-muted"}>{entry.note || "-"}{" "}</span>
                                         <Button variant="link" size="sm" className="P-0 ms-1" onClick={() => startEdit(entry)}>{entry.note ? "Edit note" : "Add note"}</Button>
                                     </>
                                 )}
